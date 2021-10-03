@@ -1,0 +1,32 @@
+{
+    "name": "wtfzdotnet/nucleus",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Wtfzdotnet\\Nucleus\\": ""
+        },
+        "exclude-from-classmap": [
+            "/Tests/"
+        ]
+    },
+    "require-dev": {
+        "phpunit/phpunit": "*",
+        "vimeo/psalm": "^4.10"
+    },
+    "authors": [
+        {
+            "name": "Michael Roterman",
+            "email": "michael@wtfz.net"
+        }
+    ],
+    "scripts": {
+        "phpcs": "vendor/bin/phpcs",
+        "test": "vendor/bin/phpunit"
+    },
+    "require": {
+        "doctrine/collections": "^1.6",
+        "doctrine/coding-standard": "^9.0",
+        "symfony/finder": "^5.3",
+        "symfony/config": "^5.3"
+    }
+}
