@@ -57,8 +57,12 @@ class OrderedScopeResolver implements Resolver
         $orderedScopeContext = $orderedScopeContexts->first();
         $order               = $orderedScopeContext->getOrderedScopes()->getOrder();
 
-        $criteria->andWhere(Criteria::expr()->in('scope', $order));
-        $criteria->andWhere(Criteria::expr()->eq('setting', $setting));
+        $criteria->orWhere(
+            Criteria::expr()->andX(
+                Criteria::expr()->in('scope', $order),
+                Criteria::expr()->eq('setting', $setting)
+            )
+        );
 
         $applicableSettings = $this->provider->find($criteria);
 

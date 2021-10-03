@@ -6,6 +6,7 @@ namespace Wtfzdotnet\Nucleus\Tests\Unit\Resolver;
 
 use PHPUnit\Framework\TestCase;
 use Wtfzdotnet\Nucleus\Collection\Contexts;
+use Wtfzdotnet\Nucleus\Context\DefaultContext;
 use Wtfzdotnet\Nucleus\Context\ScopeContext;
 use Wtfzdotnet\Nucleus\Exception\Resolver\TooManyContextsForResolver;
 use Wtfzdotnet\Nucleus\Resolver\SpecificScopeResolver;

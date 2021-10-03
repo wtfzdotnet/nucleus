@@ -51,7 +51,7 @@ class SpecificScopeResolver implements Resolver
 
         $scopeContext = $scopeContexts->first();
 
-        $criteria->andWhere(
+        $criteria->orWhere(
             Criteria::expr()->andX(
                 Criteria::expr()->eq('scope', $scopeContext->getScope()->getIdentifier()),
                 Criteria::expr()->eq('setting', $setting)

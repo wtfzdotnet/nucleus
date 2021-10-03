@@ -133,3 +133,36 @@ by adding the `MerchantStoreContext(1)`.
     - Given this resolver depends on the context of the `BrowserLanguageContext`, it would only allow the value to be 
       determined if the appropriate context is available.
 - The `DefaultResolver` should never be called at this point, the value has been already resolved.
+
+
+
+    // Feature flag
+    public const BITMASK_IS_FEATURE_FLAG = 0;
+
+    // Setting flag
+    public const BITMASK_IS_SETTING = 1;
+
+    // Is this a global system setting that should be used as a base?
+    public const BITMASK_IS_SYSTEM_SETTING = 2;
+
+    // Is this a default setting that (possibly) already overrides a system default?
+    public const BITMASK_IS_DEFAULT_SETTING = 4;
+
+    // Is this setting locked to a particular set of scopes?
+    public const BITMASK_IS_SCOPE_LOCKED = 8;
+
+    // Is this setting subject to a specific entity for given context?
+    public const BITMASK_HAS_SCOPE_IDENTIFIER = 16;
+
+    // Does this setting support parents?
+    public const BITMASK_HAS_PARENTS = 32;
+
+    // Does this setting depend on other settings or feature flags?
+    public const BITMASK_HAS_DEPENDENCIES = 64;
+
+    public const BITMASK_TYPE_BOOLEAN = 512;
+    public const BITMASK_TYPE_INT = 1024;
+    public const BITMASK_TYPE_FLOAT = 2048;
+    public const BITMASK_TYPE_STRING = 4096;
+    public const BITMASK_TYPE_OBJECT = 8192;
+    public const BITMASK_TYPE_JSON = 16384;

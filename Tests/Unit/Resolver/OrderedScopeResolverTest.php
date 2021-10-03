@@ -100,6 +100,7 @@ class OrderedScopeResolverTest extends TestCase
         $this->assertEquals(1, $value);
     }
 
+    // @todo this should really start throwing exceptions in future
     public function testNonResolvableValueReturnsNull(): void
     {
         $orderedScopeResolver = new OrderedScopeResolver($this->arrayProvider, $this->orderedScopes);
