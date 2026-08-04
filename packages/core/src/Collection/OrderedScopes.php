@@ -11,6 +11,11 @@ use Wtfzdotnet\Nucleus\Scope\Scope;
 
 class OrderedScopes extends Scopes
 {
+    public static function fromLeafScope(Scope $leafScope): self
+    {
+        return new self($leafScope->getAncestryChain());
+    }
+
     /** @return string[] */
     public function getOrder(): array
     {

@@ -1,0 +1,14 @@
+services:
+  test-74:
+    build:
+      context: .
+      dockerfile: docker/php74/Dockerfile
+    volumes:
+      - .:/app
+
+  test-85:
+    build:
+      context: .
+      dockerfile: docker/php85/Dockerfile
+    volumes:
+      - .:/app

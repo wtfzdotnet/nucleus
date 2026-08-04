@@ -26,9 +26,16 @@
     },
     "scripts": {
         "test": "vendor/bin/phpunit",
+        "test:74": "docker compose run --rm test-74 vendor/bin/phpunit",
+        "test:85": "docker compose run --rm test-85 vendor/bin/phpunit",
+        "test:coverage": "docker compose run --rm test-85 php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text",
+        "test:coverage:html": "docker compose run --rm test-85 php -d pcov.enabled=1 vendor/bin/phpunit --coverage-html coverage",
         "cs-check": "php-cs-fixer fix --dry-run --diff",
         "cs-fix": "php-cs-fixer fix",
         "psalm": "tools/psalm/vendor/bin/psalm"
+    },
+    "config": {
+        "platform-check": false
     },
     "minimum-stability": "stable"
 }
