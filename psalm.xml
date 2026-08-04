@@ -2,16 +2,27 @@
 <psalm
         errorLevel="5"
         resolveFromConfigFile="true"
+        phpVersion="7.4"
+        findUnusedCode="false"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xmlns="https://getpsalm.org/schema/config"
         xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
         cacheDirectory="./.cache/psalm/cache/"
 >
     <projectFiles>
-        <directory name="." />
+        <directory name="packages/core/src" />
+        <directory name="packages/intl-country/src" />
+        <directory name="packages/intl-currency/src" />
         <ignoreFiles>
-            <directory name="Tests" />
+            <directory name="packages/core/tests" />
+            <directory name="packages/intl-country/tests" />
+            <directory name="packages/intl-currency/tests" />
             <directory name="vendor" />
         </ignoreFiles>
     </projectFiles>
+    <issueHandlers>
+        <!-- The #[Override] attribute is PHP 8.3+ only syntax and cannot be used below
+             this library's PHP 7.4 floor, regardless of the phpVersion setting above. -->
+        <MissingOverrideAttribute errorLevel="suppress" />
+    </issueHandlers>
 </psalm>

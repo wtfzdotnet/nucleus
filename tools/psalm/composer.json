@@ -1,0 +1,9 @@
+{
+    "name": "wtfzdotnet/nucleus-tools-psalm",
+    "description": "Isolated composer project for vimeo/psalm, which requires PHP 8.1.31+ to run and would otherwise block `composer install` on the PHP 7.4 floor this library targets. Analyzes the sibling project via psalm.xml's phpVersion=7.4 setting - the analyzer's host runtime is independent of what it's told to analyze.",
+    "type": "project",
+    "require": {
+        "vimeo/psalm": "^6.0"
+    },
+    "minimum-stability": "stable"
+}
