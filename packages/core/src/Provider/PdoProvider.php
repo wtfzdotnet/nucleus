@@ -25,7 +25,7 @@ use function unserialize;
 use Wtfzdotnet\Nucleus\Collection\Records;
 use Wtfzdotnet\Nucleus\Criteria\Criteria;
 
-final class PdoProvider implements Provider, Writer
+final class PdoProvider implements Provider, BatchWriter
 {
     private PDO $pdo;
     private string $tableName;
@@ -98,6 +98,48 @@ final class PdoProvider implements Provider, Writer
                 ':setting' => $setting,
                 ':value' => $serializedValue,
             ]);
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $records
+     */
+    public function saveMultiple(array $records): void
+    {
+        if (empty($records)) {
+            return;
+        }
+
+        $this->pdo->beginTransaction();
+
+        try {
+            $delStmt = $this->pdo->prepare("DELETE FROM {$this->tableName} WHERE scope = :scope AND setting = :setting");
+            $insStmt = $this->pdo->prepare("INSERT INTO {$this->tableName} (scope, setting, value) VALUES (:scope, :setting, :value)");
+
+            foreach ($records as $record) {
+                if (!isset($record['scope'], $record['setting'], $record['value'])) {
+                    continue;
+                }
+
+                $scope = (string) $record['scope'];
+                $setting = (string) $record['setting'];
+                $serializedValue = $this->serializeValue($record['value']);
+
+                $delStmt->execute([':scope' => $scope, ':setting' => $setting]);
+                $insStmt->execute([
+                    ':scope' => $scope,
+                    ':setting' => $setting,
+                    ':value' => $serializedValue,
+                ]);
+            }
 
             $this->pdo->commit();
         } catch (Throwable $e) {
