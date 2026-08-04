@@ -19,7 +19,7 @@ class SpecificScopeResolver implements Resolver
 
     public function __construct(
         Provider $provider,
-        ?Scope $defaultScope = null,
+        ?Scope $defaultScope = null
     ) {
         $this->provider = $provider;
         $this->defaultScope = $defaultScope ?? new SystemScope();

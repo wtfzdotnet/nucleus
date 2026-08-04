@@ -32,7 +32,7 @@ class SettingDefinition
         ?Resolvers $resolvers = null,
         ?Contexts $contexts = null,
         ?Depends $depends = null,
-        ?Scope $scope = null,
+        ?Scope $scope = null
     ) {
         $this->identifier = $identifier;
         $this->label = $label;

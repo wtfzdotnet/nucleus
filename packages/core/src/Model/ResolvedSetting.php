@@ -47,7 +47,7 @@ final class ResolvedSetting
         ?Scope $matchedScope = null,
         ?Rule $matchedRule = null,
         array $inherited = [],
-        bool $sensitive = false,
+        bool $sensitive = false
     ) {
         $this->value = $value;
         $this->resolvedBy = $resolvedBy;

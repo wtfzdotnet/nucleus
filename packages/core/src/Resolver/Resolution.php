@@ -44,7 +44,7 @@ final class Resolution
         $value,
         ?Scope $matchedScope = null,
         ?Rule $matchedRule = null,
-        array $inherited = [],
+        array $inherited = []
     ): self {
         return new self($value, true, $matchedScope, $matchedRule, $inherited);
     }

@@ -14,7 +14,7 @@ abstract class NamedScope extends BaseScope
         string $identifier,
         string $label,
         ?Scope $parentScope = null,
-        ?Options $options = null,
+        ?Options $options = null
     ) {
         $this->identifier = $identifier;
         $this->label = $label;

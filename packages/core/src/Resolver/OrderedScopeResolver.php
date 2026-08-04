@@ -24,7 +24,7 @@ class OrderedScopeResolver implements Resolver
 
     public function __construct(
         Provider $provider,
-        ?OrderedScopes $orderedScopes = null,
+        ?OrderedScopes $orderedScopes = null
     ) {
         $this->provider = $provider;
         $this->orderedScopes = $orderedScopes;
