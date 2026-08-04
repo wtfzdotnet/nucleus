@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Wtfzdotnet\Nucleus\Tests\Unit\Cache;
 
+use function is_array;
+
 use PHPUnit\Framework\TestCase;
 use Wtfzdotnet\Nucleus\Cache\ArrayCache;
 
@@ -35,16 +37,20 @@ final class ArrayCacheTest extends TestCase
 
         $this->cache->set('k1', 'v1');
         $this->cache->set('k2', 'v2');
-        self::assertCount(2, $this->cache->all());
+        self::assertTrue($this->cache->has('k1'));
+        self::assertTrue($this->cache->has('k2'));
 
         self::assertTrue($this->cache->clear());
-        self::assertCount(0, $this->cache->all());
+        self::assertFalse($this->cache->has('k1'));
+        self::assertFalse($this->cache->has('k2'));
     }
 
     public function testGetMultipleAndSetMultiple(): void
     {
         $this->cache->setMultiple(['a' => 1, 'b' => 2]);
-        self::assertSame(['a' => 1, 'b' => 2], $this->cache->getMultiple(['a', 'b']));
+        $res = $this->cache->getMultiple(['a', 'b']);
+        $arrayRes = is_array($res) ? $res : iterator_to_array($res);
+        self::assertSame(['a' => 1, 'b' => 2], $arrayRes);
 
         $this->cache->deleteMultiple(['a', 'b']);
         self::assertNull($this->cache->get('a'));

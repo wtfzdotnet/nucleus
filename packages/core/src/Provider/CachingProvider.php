@@ -48,10 +48,10 @@ final class CachingProvider implements Provider
             $tags = [];
             foreach ($arrayRecords as $rec) {
                 if (isset($rec['scope'])) {
-                    $tags[] = "scope:{$rec['scope']}";
+                    $tags[] = "scope_{$rec['scope']}";
                 }
                 if (isset($rec['setting'])) {
-                    $tags[] = "setting:{$rec['setting']}";
+                    $tags[] = "setting_{$rec['setting']}";
                 }
             }
             $this->cache->setWithTags($key, $arrayRecords, $this->ttl, array_unique($tags));
