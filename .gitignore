@@ -10,3 +10,5 @@ tools/psalm/vendor/
 # fresh for its own PHP version instead. tools/psalm/composer.lock is fine to commit -
 # that job only ever runs on one fixed PHP version.
 /composer.lock
+.idea/
+.serena/
