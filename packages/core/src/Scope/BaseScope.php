@@ -10,7 +10,7 @@ abstract class BaseScope implements Scope
 {
     protected string $identifier;
     protected string $label;
-    protected ?Scope $parentScope;
+    protected ?Scope $parentScope = null;
     protected Options $options;
 
     public function getIdentifier(): string
