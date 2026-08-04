@@ -12,3 +12,5 @@ tools/psalm/vendor/
 /composer.lock
 .idea/
 .serena/
+/coverage/
+/coverage-html/
