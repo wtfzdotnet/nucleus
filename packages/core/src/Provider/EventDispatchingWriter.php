@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Wtfzdotnet\Nucleus\Provider;
 
+use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Wtfzdotnet\Nucleus\Criteria\Criteria;
-use Wtfzdotnet\Nucleus\Event\EventDispatcherInterface;
 use Wtfzdotnet\Nucleus\Event\SettingDeletedEvent;
 use Wtfzdotnet\Nucleus\Event\SettingUpdatedEvent;
 
 final class EventDispatchingWriter implements Writer
 {
     private Writer $inner;
-    private EventDispatcherInterface $dispatcher;
+    private PsrEventDispatcherInterface $dispatcher;
 
-    public function __construct(Writer $inner, EventDispatcherInterface $dispatcher)
+    public function __construct(Writer $inner, PsrEventDispatcherInterface $dispatcher)
     {
         $this->inner = $inner;
         $this->dispatcher = $dispatcher;
