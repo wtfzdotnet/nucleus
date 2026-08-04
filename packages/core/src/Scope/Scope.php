@@ -17,4 +17,7 @@ interface Scope
     public function getOptions(): Options;
 
     public function getTranslationKey(): string;
+
+    /** @return Scope[] */
+    public function getAncestryChain(): array;
 }

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Wtfzdotnet\Nucleus\Provider;
 
+use function array_unique;
 use function is_array;
 
 use Psr\SimpleCache\CacheInterface;
 use Wtfzdotnet\Nucleus\Cache\CacheKeyGenerator;
+use Wtfzdotnet\Nucleus\Cache\TagAwareCacheInterface;
 use Wtfzdotnet\Nucleus\Collection\Records;
 use Wtfzdotnet\Nucleus\Criteria\Criteria;
 
@@ -40,7 +42,22 @@ final class CachingProvider implements Provider
         }
 
         $records = $this->inner->find($criteria);
-        $this->cache->set($key, $records->toArray(), $this->ttl);
+        $arrayRecords = $records->toArray();
+
+        if ($this->cache instanceof TagAwareCacheInterface) {
+            $tags = [];
+            foreach ($arrayRecords as $rec) {
+                if (isset($rec['scope'])) {
+                    $tags[] = "scope:{$rec['scope']}";
+                }
+                if (isset($rec['setting'])) {
+                    $tags[] = "setting:{$rec['setting']}";
+                }
+            }
+            $this->cache->setWithTags($key, $arrayRecords, $this->ttl, array_unique($tags));
+        } else {
+            $this->cache->set($key, $arrayRecords, $this->ttl);
+        }
 
         return $records;
     }

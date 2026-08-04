@@ -10,7 +10,7 @@ abstract class BaseScope implements Scope
 {
     protected string $identifier;
     protected string $label;
-    protected ?Scope $parentScope;
+    protected ?Scope $parentScope = null;
     protected Options $options;
 
     public function getIdentifier(): string
@@ -31,5 +31,19 @@ abstract class BaseScope implements Scope
     public function getOptions(): Options
     {
         return $this->options;
+    }
+
+    /** @return Scope[] */
+    public function getAncestryChain(): array
+    {
+        $chain = [$this];
+        $current = $this->parentScope;
+
+        while ($current !== null) {
+            $chain[] = $current;
+            $current = $current->getParentScope();
+        }
+
+        return $chain;
     }
 }

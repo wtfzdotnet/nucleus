@@ -12,15 +12,19 @@ use function is_int;
 use function is_string;
 use function microtime;
 
-use Psr\SimpleCache\CacheInterface;
 use Psr\SimpleCache\InvalidArgumentException as PsrInvalidArgumentException;
 
-final class ArrayCache implements CacheInterface
+final class ArrayCache implements TagAwareCacheInterface
 {
     /**
      * @var array<string, array{value: mixed, expiresAt: ?float}>
      */
     private array $storage = [];
+
+    /**
+     * @var array<string, array<string, bool>>
+     */
+    private array $tagIndex = [];
 
     /**
      * @param string $key
@@ -85,6 +89,40 @@ final class ArrayCache implements CacheInterface
     public function clear(): bool
     {
         $this->storage = [];
+        $this->tagIndex = [];
+
+        return true;
+    }
+
+    /**
+     * @param mixed $value
+     * @param null|DateInterval|int $ttl
+     * @param string[] $tags
+     */
+    public function setWithTags(string $key, $value, $ttl = null, array $tags = []): bool
+    {
+        $this->set($key, $value, $ttl);
+
+        foreach ($tags as $tag) {
+            $this->tagIndex[$tag][$key] = true;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param string[] $tags
+     */
+    public function invalidateTags(array $tags): bool
+    {
+        foreach ($tags as $tag) {
+            if (isset($this->tagIndex[$tag])) {
+                foreach ($this->tagIndex[$tag] as $key => $_) {
+                    unset($this->storage[$key]);
+                }
+                unset($this->tagIndex[$tag]);
+            }
+        }
 
         return true;
     }

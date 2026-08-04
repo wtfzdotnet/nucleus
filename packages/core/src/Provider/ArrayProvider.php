@@ -24,6 +24,20 @@ class ArrayProvider implements Provider, Writer
     /** @param array<string,mixed> $record */
     public function save(array $record): void
     {
+        if (isset($record['scope'], $record['setting'])) {
+            foreach ($this->configuration as $key => $existing) {
+                if (
+                    isset($existing['scope'], $existing['setting'])
+                    && $existing['scope'] === $record['scope']
+                    && $existing['setting'] === $record['setting']
+                ) {
+                    $this->configuration->set($key, $record);
+
+                    return;
+                }
+            }
+        }
+
         $this->configuration->add($record);
     }
 
