@@ -7,9 +7,11 @@ namespace Wtfzdotnet\Nucleus\Definition;
 use Wtfzdotnet\Nucleus\Collection\Contexts;
 use Wtfzdotnet\Nucleus\Collection\Depends;
 use Wtfzdotnet\Nucleus\Collection\Resolvers;
+use Wtfzdotnet\Nucleus\Collection\Validators;
 use Wtfzdotnet\Nucleus\Provider\Writer;
 use Wtfzdotnet\Nucleus\Scope\Scope;
 use Wtfzdotnet\Nucleus\Setting\Setting;
+use Wtfzdotnet\Nucleus\Validation\ValidatorInterface;
 
 class SettingDefinition
 {
@@ -24,6 +26,7 @@ class SettingDefinition
     private ?Scope $scope = null;
     private ?Writer $writer = null;
     private bool $sensitive = false;
+    private Validators $validators;
 
     public function __construct(
         string $identifier,
@@ -32,7 +35,8 @@ class SettingDefinition
         ?Resolvers $resolvers = null,
         ?Contexts $contexts = null,
         ?Depends $depends = null,
-        ?Scope $scope = null
+        ?Scope $scope = null,
+        ?Validators $validators = null
     ) {
         $this->identifier = $identifier;
         $this->label = $label;
@@ -41,6 +45,7 @@ class SettingDefinition
         $this->contexts = $contexts ?? new Contexts();
         $this->depends = $depends ?? new Depends();
         $this->scope = $scope;
+        $this->validators = $validators ?? new Validators();
     }
 
     public function getIdentifier(): string
@@ -171,6 +176,25 @@ class SettingDefinition
     public function setSensitive(bool $sensitive): self
     {
         $this->sensitive = $sensitive;
+
+        return $this;
+    }
+
+    public function getValidators(): Validators
+    {
+        return $this->validators;
+    }
+
+    public function setValidators(Validators $validators): self
+    {
+        $this->validators = $validators;
+
+        return $this;
+    }
+
+    public function addValidator(ValidatorInterface $validator): self
+    {
+        $this->validators->add($validator);
 
         return $this;
     }
