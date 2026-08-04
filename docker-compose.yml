@@ -12,3 +12,12 @@ services:
       dockerfile: docker/php85/Dockerfile
     volumes:
       - .:/app
+
+  docs:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run docs:dev -- --port 5173 --host 0.0.0.0"

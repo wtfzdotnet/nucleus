@@ -54,23 +54,30 @@ $value = $service->get('site.name'); // Returns "My Nucleus Store"
 
 ## Documentation Site (VitePress)
 
-Nucleus comes with a documentation site powered by **VitePress** and **Mermaid**:
+Nucleus comes with an interactive documentation site powered by **VitePress** and **Mermaid**.
+
+### 🚀 Running the Documentation Server
+
+Point your browser to **[http://localhost:5173](http://localhost:5173)** after launching one of the following commands:
 
 ```bash
-# Run local dev documentation server
-npm run docs:dev
+# 1. Run local dev documentation server via Composer
+composer docs
 
-# Build production documentation site
-npm run docs:build
+# 2. Run documentation server inside Docker container
+composer docs:up
+
+# 3. Build production static documentation bundle
+composer docs:build
 ```
 
-### Documentation Structure
+### 📚 Documentation Guides
 - [**Getting Started**](docs/guide/getting-started.md): Installation and basic usage.
-- [**Core Architecture**](docs/guide/architecture.md): Hexagonal architecture and composition pipeline.
-- [**Encryption & Caching**](docs/guide/encryption-and-caching.md): AEAD Sodium encryption, AAD context binding, and PSR-16 tag-aware caching.
-- [**Validation & Events**](docs/guide/validation-and-events.md): `ValidatingWriter`, PSR-14 events, and PSR-3 audit logging.
+- [**Core Architecture**](docs/guide/architecture.md): Hexagonal architecture, ports & adapters, composition decorators.
+- [**Encryption & Caching**](docs/guide/encryption-and-caching.md): Sodium AEAD XChaCha20-Poly1305 encryption, AAD binding, and PSR-16 tag-aware caching.
+- [**Validation & Events**](docs/guide/validation-and-events.md): `ValidatingWriter`, PSR-14 event bus, and PSR-3 audit logging.
 - [**Multi-Tenancy & Locking**](docs/guide/multi-tenancy-and-locking.md): Scope ancestry chains and `LockedScopeResolver`.
-- [**Database & Persistence**](docs/guide/persistence-adapters.md): `PdoProvider` and `BatchWriter`.
+- [**Database & Persistence**](docs/guide/persistence-adapters.md): `PdoProvider` schema creation and transactional `BatchWriter`.
 - [**Scenario Test Suites**](packages/core/tests/Integration/Scenarios): Executable integration test scenarios (`MagentoWebshopHierarchyTest`, `MultiTenantEnterpriseSaaSScenarioTest`, `UserProfileAndLocalePreferencesTest`).
 
 ---

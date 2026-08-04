@@ -32,7 +32,11 @@
         "test:coverage:html": "docker compose run --rm test-85 php -d pcov.enabled=1 vendor/bin/phpunit --coverage-html coverage",
         "cs-check": "php-cs-fixer fix --dry-run --diff",
         "cs-fix": "php-cs-fixer fix",
-        "psalm": "tools/psalm/vendor/bin/psalm"
+        "psalm": "tools/psalm/vendor/bin/psalm",
+        "docs": "npm run docs:dev",
+        "docs:dev": "npm run docs:dev",
+        "docs:build": "npm run docs:build",
+        "docs:up": "docker compose up docs"
     },
     "config": {
         "platform-check": false
