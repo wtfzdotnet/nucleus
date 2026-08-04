@@ -32,4 +32,18 @@ abstract class BaseScope implements Scope
     {
         return $this->options;
     }
+
+    /** @return Scope[] */
+    public function getAncestryChain(): array
+    {
+        $chain = [$this];
+        $current = $this->parentScope;
+
+        while ($current !== null) {
+            $chain[] = $current;
+            $current = $current->getParentScope();
+        }
+
+        return $chain;
+    }
 }

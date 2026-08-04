@@ -119,4 +119,33 @@ final class Encryptor
         // Native unserialize is safe here because the ciphertext has passed sodium AEAD authentication prior to this step.
         return unserialize($decrypted);
     }
+
+    public function isEncryptedWithCurrentKey(string $envelope): bool
+    {
+        if (strpos($envelope, self::PREFIX) !== 0) {
+            return false;
+        }
+
+        $payloadEncoded = substr($envelope, strlen(self::PREFIX));
+        $rawJson = base64_decode($payloadEncoded, true);
+
+        if ($rawJson === false) {
+            return false;
+        }
+
+        $decoded = json_decode($rawJson, true);
+
+        if (!is_array($decoded) || !isset($decoded['kid'])) {
+            return false;
+        }
+
+        return $decoded['kid'] === $this->keyProvider->getCurrentKey()->getId();
+    }
+
+    public function reencrypt(string $envelope, string $context): string
+    {
+        $plaintext = $this->decrypt($envelope, $context);
+
+        return $this->encrypt($plaintext, $context);
+    }
 }
