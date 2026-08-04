@@ -44,8 +44,8 @@ abstract class BaseScope implements Scope
         /** @var ?Scope $current */
         $current = $this;
 
-        while ($current !== null && !$visited->contains($current)) {
-            $visited->attach($current);
+        while ($current !== null && !isset($visited[$current])) {
+            $visited[$current] = true;
             $chain[] = $current;
             $current = $current->getParentScope();
         }
