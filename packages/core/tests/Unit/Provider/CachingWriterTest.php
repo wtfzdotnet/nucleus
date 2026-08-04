@@ -33,7 +33,7 @@ final class CachingWriterTest extends TestCase
     public function testSaveInvalidatesTagAwareCache(): void
     {
         $cache = new ArrayCache();
-        $cache->setWithTags('key1', 'val1', 60, ['scope:default']);
+        $cache->setWithTags('key1', 'val1', 60, ['scope_default']);
 
         $mockWriter = $this->createMock(Writer::class);
         $mockWriter->expects(self::once())->method('save');
@@ -41,7 +41,7 @@ final class CachingWriterTest extends TestCase
         $cachingWriter = new CachingWriter($mockWriter, $cache);
         $cachingWriter->save(['scope' => 'default', 'setting' => 'site_name', 'value' => 'New Name']);
 
-        self::assertCount(0, $cache->all());
+        self::assertFalse($cache->has('key1'));
     }
 
     public function testDeleteClearsCache(): void
@@ -55,6 +55,6 @@ final class CachingWriterTest extends TestCase
         $cachingWriter = new CachingWriter($mockWriter, $cache);
         $cachingWriter->delete(Criteria::create());
 
-        self::assertCount(0, $cache->all());
+        self::assertFalse($cache->has('cached_key'));
     }
 }

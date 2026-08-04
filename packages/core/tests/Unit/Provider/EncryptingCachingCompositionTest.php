@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Wtfzdotnet\Nucleus\Tests\Unit\Provider;
 
-use function array_values;
-
 use PHPUnit\Framework\TestCase;
 
 use function random_bytes;
@@ -64,11 +62,10 @@ final class EncryptingCachingCompositionTest extends TestCase
         self::assertCount(1, $records1);
         self::assertSame($plaintext, $records1->first()['value']);
 
-        // Inspect raw cache contents
-        $cachedEntries = array_values($cache->all());
-        self::assertCount(1, $cachedEntries);
-        $cachedRecordArray = $cachedEntries[0];
-        $cachedStoredValue = (string) $cachedRecordArray[0]['value'];
+        // Inspect raw cache contents (cached before decryption)
+        $rawCachedRecords = $cachingProvider->find($criteria);
+        self::assertCount(1, $rawCachedRecords);
+        $cachedStoredValue = (string) $rawCachedRecords->first()['value'];
 
         // Assert cached payload is encrypted envelope and does NOT contain plaintext
         self::assertStringStartsWith(Encryptor::PREFIX, $cachedStoredValue);

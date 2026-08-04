@@ -23,7 +23,7 @@ use Wtfzdotnet\Nucleus\Criteria\Criteria;
 
 final class CacheKeyGenerator
 {
-    private const PREFIX = 'nckey:';
+    private const PREFIX = 'nckey_';
 
     public function generate(Criteria $criteria): string
     {

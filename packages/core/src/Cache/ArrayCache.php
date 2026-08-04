@@ -5,49 +5,31 @@ declare(strict_types=1);
 namespace Wtfzdotnet\Nucleus\Cache;
 
 use DateInterval;
-use DateTime;
-use InvalidArgumentException;
-
-use function is_int;
-use function is_string;
-use function microtime;
-
-use Psr\SimpleCache\InvalidArgumentException as PsrInvalidArgumentException;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
+use Symfony\Component\Cache\Psr16Cache;
 
 final class ArrayCache implements TagAwareCacheInterface
 {
-    /**
-     * @var array<string, array{value: mixed, expiresAt: ?float}>
-     */
-    private array $storage = [];
+    private TagAwareAdapter $adapter;
 
-    /**
-     * @var array<string, array<string, bool>>
-     */
-    private array $tagIndex = [];
+    private Psr16Cache $psr16;
+
+    public function __construct()
+    {
+        $this->adapter = new TagAwareAdapter(new ArrayAdapter());
+        $this->psr16 = new Psr16Cache($this->adapter);
+    }
 
     /**
      * @param string $key
      * @param mixed $default
      *
-     * @return mixed
+     * @psalm-suppress ReservedWord
      */
     public function get($key, $default = null)
     {
-        $this->validateKey($key);
-
-        if (!isset($this->storage[$key])) {
-            return $default;
-        }
-
-        $entry = $this->storage[$key];
-        if ($entry['expiresAt'] !== null && microtime(true) >= $entry['expiresAt']) {
-            unset($this->storage[$key]);
-
-            return $default;
-        }
-
-        return $entry['value'];
+        return $this->psr16->get($key, $default);
     }
 
     /**
@@ -57,21 +39,7 @@ final class ArrayCache implements TagAwareCacheInterface
      */
     public function set($key, $value, $ttl = null): bool
     {
-        $this->validateKey($key);
-
-        $expiresAt = $this->calculateExpiry($ttl);
-        if ($expiresAt !== null && microtime(true) >= $expiresAt) {
-            unset($this->storage[$key]);
-
-            return true;
-        }
-
-        $this->storage[$key] = [
-            'value' => $value,
-            'expiresAt' => $expiresAt,
-        ];
-
-        return true;
+        return $this->psr16->set($key, $value, $ttl);
     }
 
     /**
@@ -79,35 +47,29 @@ final class ArrayCache implements TagAwareCacheInterface
      */
     public function delete($key): bool
     {
-        $this->validateKey($key);
-
-        unset($this->storage[$key]);
-
-        return true;
+        return $this->psr16->delete($key);
     }
 
     public function clear(): bool
     {
-        $this->storage = [];
-        $this->tagIndex = [];
-
-        return true;
+        return $this->psr16->clear();
     }
 
     /**
      * @param mixed $value
      * @param null|DateInterval|int $ttl
      * @param string[] $tags
+     *
+     * @psalm-suppress InvalidArgument
      */
     public function setWithTags(string $key, $value, $ttl = null, array $tags = []): bool
     {
-        $this->set($key, $value, $ttl);
+        $item = $this->adapter->getItem($key);
+        $item->set($value);
+        $item->expiresAfter($ttl);
+        $item->tag($tags);
 
-        foreach ($tags as $tag) {
-            $this->tagIndex[$tag][$key] = true;
-        }
-
-        return true;
+        return $this->adapter->save($item);
     }
 
     /**
@@ -115,63 +77,35 @@ final class ArrayCache implements TagAwareCacheInterface
      */
     public function invalidateTags(array $tags): bool
     {
-        foreach ($tags as $tag) {
-            if (isset($this->tagIndex[$tag])) {
-                foreach ($this->tagIndex[$tag] as $key => $_) {
-                    unset($this->storage[$key]);
-                }
-                unset($this->tagIndex[$tag]);
-            }
-        }
-
-        return true;
+        return $this->adapter->invalidateTags($tags);
     }
 
     /**
-     * @param iterable $keys
+     * @param iterable<mixed> $keys
      * @param mixed $default
      *
-     * @return array<string, mixed>
+     * @return iterable<mixed>
      */
-    public function getMultiple($keys, $default = null): array
+    public function getMultiple($keys, $default = null): iterable
     {
-        $result = [];
-        foreach ($keys as $key) {
-            $result[(string) $key] = $this->get((string) $key, $default);
-        }
-
-        return $result;
+        return $this->psr16->getMultiple($keys, $default);
     }
 
     /**
-     * @param iterable $values
+     * @param iterable<mixed, mixed> $values
      * @param null|DateInterval|int $ttl
      */
     public function setMultiple($values, $ttl = null): bool
     {
-        $success = true;
-        foreach ($values as $key => $value) {
-            if (!$this->set((string) $key, $value, $ttl)) {
-                $success = false;
-            }
-        }
-
-        return $success;
+        return $this->psr16->setMultiple($values, $ttl);
     }
 
     /**
-     * @param iterable $keys
+     * @param iterable<mixed> $keys
      */
     public function deleteMultiple($keys): bool
     {
-        $success = true;
-        foreach ($keys as $key) {
-            if (!$this->delete((string) $key)) {
-                $success = false;
-            }
-        }
-
-        return $success;
+        return $this->psr16->deleteMultiple($keys);
     }
 
     /**
@@ -179,58 +113,6 @@ final class ArrayCache implements TagAwareCacheInterface
      */
     public function has($key): bool
     {
-        return $this->get($key, $this) !== $this;
-    }
-
-    /**
-     * Helper for inspecting internal raw cache contents in tests/verification.
-     *
-     * @return array<string, mixed>
-     */
-    public function all(): array
-    {
-        $now = microtime(true);
-        $result = [];
-
-        foreach ($this->storage as $key => $entry) {
-            if ($entry['expiresAt'] === null || $now < $entry['expiresAt']) {
-                $result[$key] = $entry['value'];
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * @param mixed $key
-     */
-    private function validateKey($key): void
-    {
-        if (!is_string($key) || $key === '') {
-            throw new class('Cache key must be a non-empty string.') extends InvalidArgumentException implements PsrInvalidArgumentException {};
-        }
-    }
-
-    /**
-     * @param null|DateInterval|int $ttl
-     */
-    private function calculateExpiry($ttl): ?float
-    {
-        if ($ttl === null) {
-            return null;
-        }
-
-        if (is_int($ttl)) {
-            return microtime(true) + (float) $ttl;
-        }
-
-        if ($ttl instanceof DateInterval) {
-            $now = new DateTime();
-            $then = (clone $now)->add($ttl);
-
-            return microtime(true) + (float) ($then->getTimestamp() - $now->getTimestamp());
-        }
-
-        throw new class('TTL must be an int, DateInterval, or null.') extends InvalidArgumentException implements PsrInvalidArgumentException {};
+        return $this->psr16->has($key);
     }
 }

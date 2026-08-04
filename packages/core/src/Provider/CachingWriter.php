@@ -28,8 +28,8 @@ final class CachingWriter implements Writer
             && isset($record['scope'], $record['setting'])
         ) {
             $this->cache->invalidateTags([
-                "scope:{$record['scope']}",
-                "setting:{$record['setting']}",
+                "scope_{$record['scope']}",
+                "setting_{$record['setting']}",
             ]);
         } else {
             $this->cache->clear();
