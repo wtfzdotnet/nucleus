@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Wtfzdotnet\Nucleus\Definition;
 
+use function array_reverse;
+
+use SplStack;
 use Wtfzdotnet\Nucleus\Registry\SettingRegistry;
 
 final class DependencyCycleDetector
@@ -16,12 +19,12 @@ final class DependencyCycleDetector
     public function detectCycle(SettingRegistry $registry): ?array
     {
         $visited = [];
-        $stack = [];
+        $stack = new SplStack();
 
         foreach ($registry->all() as $definition) {
             $id = $definition->getIdentifier();
             if (!isset($visited[$id])) {
-                $cycle = $this->dfs($id, $registry, $visited, $stack, []);
+                $cycle = $this->dfs($id, $registry, $visited, $stack);
                 if ($cycle !== null) {
                     return $cycle;
                 }
@@ -33,16 +36,13 @@ final class DependencyCycleDetector
 
     /**
      * @param array<string, bool> $visited
-     * @param array<string, bool> $stack
-     * @param string[] $path
      *
      * @return null|string[]
      */
-    private function dfs(string $currentId, SettingRegistry $registry, array &$visited, array &$stack, array $path): ?array
+    private function dfs(string $currentId, SettingRegistry $registry, array &$visited, SplStack $stack): ?array
     {
         $visited[$currentId] = true;
-        $stack[$currentId] = true;
-        $path[] = $currentId;
+        $stack->push($currentId);
 
         $def = $registry->get($currentId);
         if ($def !== null) {
@@ -50,20 +50,32 @@ final class DependencyCycleDetector
                 $depId = $dependency->getSettingIdentifier();
 
                 if (!isset($visited[$depId])) {
-                    $cycle = $this->dfs($depId, $registry, $visited, $stack, $path);
-
+                    $cycle = $this->dfs($depId, $registry, $visited, $stack);
                     if ($cycle !== null) {
                         return $cycle;
                     }
-                } elseif (isset($stack[$depId]) && $stack[$depId]) {
-                    $path[] = $depId;
+                } else {
+                    $path = [];
+                    $found = false;
+                    foreach ($stack as $item) {
+                        $path[] = (string) $item;
+                        if ($item === $depId) {
+                            $found = true;
 
-                    return $path;
+                            break;
+                        }
+                    }
+
+                    if ($found) {
+                        $path[] = $depId;
+
+                        return array_reverse($path);
+                    }
                 }
             }
         }
 
-        $stack[$currentId] = false;
+        $stack->pop();
 
         return null;
     }

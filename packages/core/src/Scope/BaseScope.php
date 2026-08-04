@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Wtfzdotnet\Nucleus\Scope;
 
+use SplObjectStorage;
 use Wtfzdotnet\Nucleus\Collection\Options;
 
 abstract class BaseScope implements Scope
@@ -36,10 +37,15 @@ abstract class BaseScope implements Scope
     /** @return Scope[] */
     public function getAncestryChain(): array
     {
-        $chain = [$this];
-        $current = $this->parentScope;
+        /** @var SplObjectStorage<Scope, mixed> $visited */
+        $visited = new SplObjectStorage();
+        $chain = [];
 
-        while ($current !== null) {
+        /** @var ?Scope $current */
+        $current = $this;
+
+        while ($current !== null && !$visited->contains($current)) {
+            $visited->attach($current);
             $chain[] = $current;
             $current = $current->getParentScope();
         }
