@@ -1,0 +1,29 @@
+{
+    "name": "wtfzdotnet/nucleus",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Michael Roterman",
+            "email": "michael@wtfz.net"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "doctrine/collections": "^1.6"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpunit/phpunit": "^9.3",
+        "vimeo/psalm": "^6.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Wtfzdotnet\\Nucleus\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Wtfzdotnet\\Nucleus\\Tests\\": "tests/"
+        }
+    }
+}

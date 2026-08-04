@@ -2,19 +2,23 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd" backupGlobals="false" colors="true" bootstrap="vendor/autoload.php" failOnRisky="true" failOnWarning="true">
   <coverage>
     <include>
-      <directory>./</directory>
+      <directory>./packages/core/src</directory>
+      <directory>./packages/intl-country/src</directory>
+      <directory>./packages/intl-currency/src</directory>
     </include>
-    <exclude>
-      <directory>./Tests</directory>
-      <directory>./vendor</directory>
-    </exclude>
   </coverage>
   <php>
     <ini name="error_reporting" value="-1"/>
   </php>
   <testsuites>
-    <testsuite name="Layered Configuration Test Suite">
-      <directory>./Tests/</directory>
+    <testsuite name="core">
+      <directory>./packages/core/tests/</directory>
+    </testsuite>
+    <testsuite name="intl-country">
+      <directory>./packages/intl-country/tests/</directory>
+    </testsuite>
+    <testsuite name="intl-currency">
+      <directory>./packages/intl-currency/tests/</directory>
     </testsuite>
   </testsuites>
 </phpunit>
