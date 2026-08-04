@@ -14,3 +14,6 @@ tools/psalm/vendor/
 .serena/
 /coverage/
 /coverage-html/
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
