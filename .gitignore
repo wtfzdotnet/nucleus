@@ -3,3 +3,10 @@
 .php-cs-fixer.cache
 vendor/
 tools/psalm/vendor/
+# Deliberately not committed at root: this dev-shell composer.json is tested across a
+# PHP version matrix in CI, and a single frozen lock file (resolved on whichever PHP
+# version last ran `composer update` locally) picks dev-tool transitive dependency
+# versions that don't necessarily install on every matrix leg. Each CI job resolves
+# fresh for its own PHP version instead. tools/psalm/composer.lock is fine to commit -
+# that job only ever runs on one fixed PHP version.
+/composer.lock
